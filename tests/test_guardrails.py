@@ -53,3 +53,9 @@ def test_template_fallback_always_produces_an_alert():
                         "projected_24h_cm": 47, "latest_at": datetime.now(UTC).isoformat()}}
     out = template_fallback({"signal": sig})
     assert out["generated_by"] == "template" and "KAUB" in out["draft"]["title"]
+
+
+def test_ramp_summary_never_claims_a_full_closure():
+    from src.llm.classify_roads import ramp_summary
+    text = ramp_summary(_event(["Abfahrt von der A1: AS Sereetz"], subtitle="AS Sereetz (aus Richtung Bad Schwartau)"))
+    assert "Ramp closure only" in text and "fully closed" not in text
