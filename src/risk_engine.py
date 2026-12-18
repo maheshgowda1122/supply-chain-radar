@@ -72,7 +72,7 @@ where r.mode = 'sea' and w.at_anchor > r.max_ships_at_anchor
 # An Autobahn event on one of the route's roads, within buffer_km of the route LINE.
 # Severity uses the LLM classification (Step 10) when available, else the API flags:
 #   high   = full closure affecting trucks (or the API says blocked)
-#   medium = traffic jam, or a lane reduction that is new (< 7 days)
+#   medium = traffic jam, a full closure starting within 24 h, or a lane reduction that is new (< 7 days)
 #   low    = long-known lane reductions, ramp closures, other, or planned within 24 h
 RULES["road_closure"] = """
 select r.client_id, r.route_name, 'road_closure' as rule, e.identifier as subject,
@@ -80,6 +80,9 @@ select r.client_id, r.route_name, 'road_closure' as rule, e.identifier as subjec
            when e.status = 'blocked'                                            then 'high'
            when c.impact = 'full_closure' and c.affects_trucks
                 and e.status = 'active'                                         then 'high'
+           when c.impact = 'full_closure' and c.affects_trucks
+                and e.status = 'planned'
+                and e.start_ts < now() + interval '24 hours'                    then 'medium'
            when c.impact = 'traffic_jam'                                        then 'medium'
            when c.impact in ('ramp_closure', 'other')                           then 'low'
            when c.impact is null and e.service = 'warning'                      then 'medium'

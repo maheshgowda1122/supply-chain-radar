@@ -20,7 +20,7 @@ from src.llm.client import MODEL, PROVIDER, LLMError, chat_json
 
 load_dotenv()
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://radar:radar@localhost:5432/radar")
-PROMPT_VERSION = "road-v3"   # v3: + deterministic ramp guardrail (v1 62%, v2 74% on 50 events)
+PROMPT_VERSION = "road-v4"   # v4: guardrail also rewrites the summary (v1 62%, v2 74%, v3 92%)
 BATCH_LIMIT = int(os.getenv("CLASSIFY_LIMIT", "30"))    # max events per run (local LLMs are slow-ish)
 
 
@@ -94,6 +94,13 @@ def is_ramp_event(e: dict) -> bool:
     return bool(RAMP_TEXT.search(desc) or RAMP_DIRECTION.search(direction))
 
 
+def ramp_summary(e: dict) -> str:
+    """Plain, correct summary for ramp events (used when the guardrail overrides the LLM)."""
+    p = e["payload"] or {}
+    where = (p.get("subtitle") or "").strip() or p.get("title", "")
+    return f"Ramp closure only ({where}); the {e['road']} main carriageway stays open for through-traffic."
+
+
 def to_ts(value: str | None):
     if not value:
         return None
@@ -136,6 +143,7 @@ def run(limit: int = BATCH_LIMIT) -> dict:
                 continue
             if is_ramp_event(e) and c.impact != "ramp_closure":   # guardrail overrides the LLM
                 c.impact, c.affects_trucks = "ramp_closure", False
+                c.summary_en = ramp_summary(e)                     # the LLM's text described a full closure
                 overridden = " (guardrail: ramp)"
             else:
                 overridden = ""

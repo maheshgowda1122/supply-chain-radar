@@ -12,3 +12,5 @@ One line per problem solved.
 - Moved the Python services into Docker (Dockerfile + compose): one `docker compose up -d --build` replaces 4 terminal windows; `restart: unless-stopped` restarts crashed services; inside Docker the DB host is the service name `db`, not localhost.
 - First live risk run gave 10 road signals, mostly long-running roadworks (since 2023) rated MEDIUM -> alert fatigue. Tuned: blocked=HIGH, live warnings or closures <7 days old=MEDIUM, old roadworks/planned=LOW.
 - LLM eval v1: 62% impact accuracy. All 18 errors were the same: ramp closures read as full closures (lane symbols describe the ramp). Fixed the prompt with an ordered rule list + examples (road-v2) and re-measured.
+- Guardrail fixed the ramp category but kept the LLM's wrong summary ("A1 fully closed in both directions") -> misleading. When a guardrail overrides the LLM, it must also replace every field derived from the wrong answer.
+- A full closure starting tonight on the client's route was LOW because it was "planned". Planned full closures within 24 h are now MEDIUM - that is the early warning.
