@@ -2,7 +2,7 @@
 client_id: nordlink_demo
 name: NordLink Forwarding (demo)
 alerts:
-  channels: [email]
+  channels: [ntfy, email]
   news_radius_km: 30
 
 facilities:

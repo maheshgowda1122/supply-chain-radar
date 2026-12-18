@@ -2,7 +2,7 @@
 client_id: rheinchem_demo
 name: RheinChem (demo)
 alerts:
-  channels: [teams, email]
+  channels: [ntfy, teams, email]
   news_radius_km: 50            # strikes / blockades within 50 km of a site matter
 
 facilities:

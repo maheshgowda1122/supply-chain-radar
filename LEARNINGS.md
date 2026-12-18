@@ -10,3 +10,5 @@ One line per problem solved.
 - Freshness checks caught a real outage (serve_all had stopped -> road_events went stale). Frequent data gets "no older than X" checks; rare events (GDELT strikes) are monitored via flow runs instead.
 - Long-running processes keep old code in memory: restart serve_all after changing flows.
 - Moved the Python services into Docker (Dockerfile + compose): one `docker compose up -d --build` replaces 4 terminal windows; `restart: unless-stopped` restarts crashed services; inside Docker the DB host is the service name `db`, not localhost.
+- First live risk run gave 10 road signals, mostly long-running roadworks (since 2023) rated MEDIUM -> alert fatigue. Tuned: blocked=HIGH, live warnings or closures <7 days old=MEDIUM, old roadworks/planned=LOW.
+- LLM eval v1: 62% impact accuracy. All 18 errors were the same: ramp closures read as full closures (lane symbols describe the ramp). Fixed the prompt with an ordered rule list + examples (road-v2) and re-measured.

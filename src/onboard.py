@@ -53,7 +53,7 @@ class Route(BaseModel):
 
 
 class Alerts(BaseModel):
-    channels: list[Literal["teams", "email", "api"]] = Field(min_length=1)
+    channels: list[Literal["ntfy", "teams", "email", "api"]] = Field(min_length=1)
     news_radius_km: float = 50
 
 

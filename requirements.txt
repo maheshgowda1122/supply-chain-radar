@@ -5,3 +5,8 @@ prefect
 aiomqtt
 dbt-postgres
 pyyaml
+streamlit
+pydeck
+langgraph
+fastapi
+uvicorn

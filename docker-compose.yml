@@ -45,6 +45,15 @@ services:
       DATABASE_URL: postgresql://radar:radar@db:5432/radar   # "db" = the service name above
       DB_HOST: db                                             # used by dbt/profiles.yml
       PREFECT_API_URL: http://prefect-server:4200/api
+      LLM_PROVIDER: ollama
+      OLLAMA_URL: http://host.docker.internal:11434           # Ollama runs on your Mac, outside Docker
+      AGENT_DATABASE_URL: postgresql://radar_agent:agent_readonly@db:5432/radar   # read-only tools
+      NTFY_TOPIC: ${NTFY_TOPIC:-}                             # from .env (empty = channel skipped)
+      TEAMS_WEBHOOK_URL: ${TEAMS_WEBHOOK_URL:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      ALERT_EMAIL_TO: ${ALERT_EMAIL_TO:-}
     depends_on:
       db:
         condition: service_healthy
@@ -59,6 +68,33 @@ services:
     environment:
       DATABASE_URL: postgresql://radar:radar@db:5432/radar
       AIS_SOURCE: digitraffic
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  dashboard:                # Step 12: the client dashboard
+    build: .
+    container_name: radar-dashboard
+    command: streamlit run src/dashboard/app.py --server.address 0.0.0.0 --server.port 8501 --server.headless true
+    environment:
+      DATABASE_URL: postgresql://radar:radar@db:5432/radar
+    ports:
+      - "8501:8501"         # open http://127.0.0.1:8501
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  api:                      # Step 13: REST API for client systems
+    build: .
+    container_name: radar-api
+    command: uvicorn src.api.main:app --host 0.0.0.0 --port 8000
+    environment:
+      DATABASE_URL: postgresql://radar:radar@db:5432/radar
+      API_KEY: ${API_KEY:-}
+    ports:
+      - "8000:8000"         # docs: http://127.0.0.1:8000/docs
     depends_on:
       db:
         condition: service_healthy
