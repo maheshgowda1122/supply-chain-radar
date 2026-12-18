@@ -6,7 +6,7 @@ Stop with Ctrl+C (the buffer is saved before exit).
 import asyncio
 import os
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import psycopg
 from dotenv import load_dotenv
@@ -109,7 +109,7 @@ class Worker:
                     await self.flush(conn)
                     if time.monotonic() - last_report >= 60:      # status line once a minute
                         s = self.stats
-                        print(f"{datetime.now(timezone.utc):%H:%M:%S} UTC | received {s['received']:,} | "
+                        print(f"{datetime.now(UTC):%H:%M:%S} UTC | received {s['received']:,} | "
                               f"in areas {s['in_area']:,} | kept {s['kept']:,} | saved {s['saved']:,} | "
                               f"ships tracked {len(self.last_kept):,}")
                         last_report = time.monotonic()

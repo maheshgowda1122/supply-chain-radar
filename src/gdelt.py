@@ -9,7 +9,7 @@ import csv
 import io
 import os
 import zipfile
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import psycopg
@@ -87,7 +87,7 @@ def filter_and_transform(raw_rows: list[list[str]], source_file: str) -> list[di
             "event_id": int(r[COL["event_id"]]),
             "event_date": datetime.strptime(r[COL["sqldate"]], "%Y%m%d").date(),
             "date_added": datetime.strptime(r[COL["date_added"]], "%Y%m%d%H%M%S")
-                                  .replace(tzinfo=timezone.utc),
+                                  .replace(tzinfo=UTC),
             "event_code": r[COL["event_code"]],
             "event_root_code": r[COL["event_root_code"]],
             "goldstein": _num(r[COL["goldstein"]]),

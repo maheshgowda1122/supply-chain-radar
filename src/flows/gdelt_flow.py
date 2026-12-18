@@ -1,5 +1,5 @@
 """Step 5b: GDELT news events as a Prefect flow (every 15 minutes, reading the last hour)."""
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from prefect import flow, get_run_logger, task
 
@@ -20,8 +20,8 @@ def validate(result: tuple[list[str], int, list[dict]]) -> list[dict]:
     files, total, rows = result
     if total == 0:
         raise ValueError("GDELT files were empty - stopping so we notice.")
-    newest = max(datetime.strptime(f[:14], "%Y%m%d%H%M%S").replace(tzinfo=timezone.utc) for f in files)
-    age = datetime.now(timezone.utc) - newest
+    newest = max(datetime.strptime(f[:14], "%Y%m%d%H%M%S").replace(tzinfo=UTC) for f in files)
+    age = datetime.now(UTC) - newest
     if age > timedelta(hours=2):
         logger.warning("Newest available GDELT file is %s old - feed may be delayed", age)
     # Zero kept events is normal: most hours have no strike in our countries.

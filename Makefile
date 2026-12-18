@@ -33,3 +33,9 @@ send:             ## deliver approved alerts to the clients' channels
 
 api:              ## run the REST API locally (docs: http://127.0.0.1:8000/docs)
 	uvicorn src.api.main:app --reload
+
+lint:             ## code style + common bugs
+	ruff check src tests
+
+test:             ## fast unit tests (no database needed)
+	pytest -q

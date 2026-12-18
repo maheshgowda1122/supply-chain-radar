@@ -1,0 +1,55 @@
+# Step 14: runs on every push and pull request.
+# lint -> unit tests -> fresh PostGIS -> all SQL -> seed data -> dbt build (+ tests) -> integration tests
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: radar
+          POSTGRES_PASSWORD: radar
+          POSTGRES_DB: radar
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U radar -d radar"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://radar:radar@localhost:5432/radar
+      PGPASSWORD: radar
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: 1 · Lint (ruff)
+        run: ruff check src tests
+
+      - name: 2 · Unit tests (pytest)
+        run: pytest -q
+
+      - name: 3 · Database schema (sql/*.sql, in order)
+        run: for f in sql/*.sql; do psql -h localhost -U radar -d radar -v ON_ERROR_STOP=1 -f "$f"; done
+
+      - name: 4 · Seed test data
+        run: psql -h localhost -U radar -d radar -v ON_ERROR_STOP=1 -f tests/fixtures/seed.sql
+
+      - name: 5 · dbt build (models + data tests)
+        working-directory: dbt
+        run: dbt build --profiles-dir .
+
+      - name: 6 · Integration tests (onboarding + risk engine on real SQL)
+        run: pytest -q -m db

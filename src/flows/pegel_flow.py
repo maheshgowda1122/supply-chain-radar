@@ -3,7 +3,7 @@
 extract -> validate -> load, every 15 minutes, with retries and logs.
 Run from the project root:  python -m src.flows.pegel_flow
 """
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from prefect import flow, get_run_logger, task
 
@@ -30,7 +30,7 @@ def validate(rows: list[dict]) -> list[dict]:
     if not rows:
         raise ValueError("API returned no water levels - stopping so we notice.")
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     good = []
     for r in rows:
         measured = datetime.fromisoformat(r["measured_at"])

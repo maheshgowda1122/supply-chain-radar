@@ -9,7 +9,7 @@ import json
 import ssl
 import uuid
 from collections.abc import AsyncIterator
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import aiomqtt
 
@@ -40,7 +40,7 @@ async def digitraffic_stream() -> AsyncIterator[dict]:
             yield {
                 "source": "digitraffic",
                 "mmsi": mmsi,
-                "ts": datetime.fromtimestamp(data["time"], tz=timezone.utc),  # epoch seconds
+                "ts": datetime.fromtimestamp(data["time"], tz=UTC),  # epoch seconds
                 "lat": data["lat"],
                 "lon": data["lon"],
                 "sog": data.get("sog"),

@@ -26,7 +26,7 @@ def run_dbt(*args: str) -> str:
 @task
 def build() -> str:
     output = run_dbt("build")
-    summary = next((l for l in output.splitlines() if "PASS=" in l), "no summary line")
+    summary = next((line for line in output.splitlines() if "PASS=" in line), "no summary line")
     get_run_logger().info(summary.strip())
     return summary
 

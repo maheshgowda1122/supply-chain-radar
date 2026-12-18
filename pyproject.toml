@@ -1,0 +1,18 @@
+[project]
+name = "supply-chain-radar"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["dbt"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]   # pycodestyle, pyflakes, import order, bugbear, modern syntax
+ignore = ["E501"]                     # long SQL strings are fine
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["db: needs a PostGIS database (runs in CI and with `make test-db`)"]
+addopts = "-m 'not db'"

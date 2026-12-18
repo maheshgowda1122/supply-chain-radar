@@ -58,7 +58,7 @@ def main():
     print("  3 ramp_closure    only an exit/entry closed (Anschlussstelle/Auffahrt/Abfahrt)")
     print("  4 traffic_jam     Stau, stockender Verkehr")
     print("  5 other           anything else\n")
-    for i, e in enumerate(todo, 1):
+    for e in todo:
         print("=" * 78)
         print(f"[{len(done) + 1}/{len(events)}]")
         print(event_text(e))

@@ -1,5 +1,6 @@
 """Step 1 check: can Python reach the database?"""
 import os
+
 import psycopg
 from dotenv import load_dotenv
 

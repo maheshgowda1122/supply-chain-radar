@@ -7,7 +7,6 @@
 import json
 import os
 import time
-from typing import TypeVar
 
 import httpx
 import psycopg
@@ -19,9 +18,6 @@ DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://radar:radar@localhost:543
 PROVIDER = os.getenv("LLM_PROVIDER", "ollama")
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 MODEL = os.getenv("LLM_MODEL") or {"ollama": "llama3.1:8b", "claude": "claude-haiku-5-5"}[PROVIDER]
-
-T = TypeVar("T", bound=BaseModel)
-
 
 class LLMError(Exception):
     pass
@@ -66,7 +62,8 @@ def _claude(system: str, user: str, schema: dict) -> tuple[str, int, int]:
     return text, d["usage"]["input_tokens"], d["usage"]["output_tokens"]
 
 
-def chat_json(system: str, user: str, model_cls: type[T], purpose: str, prompt_version: str) -> T:
+def chat_json[T: BaseModel](system: str, user: str, model_cls: type[T], purpose: str,
+                               prompt_version: str) -> T:
     """Ask the LLM, force + validate structured output, log the call."""
     schema = model_cls.model_json_schema()
     start = time.monotonic()
