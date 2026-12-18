@@ -1,0 +1,19 @@
+name: radar
+version: "1.0.0"
+profile: radar
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+models:
+  radar:
+    staging:                 # cleaned + typed, 1:1 with raw tables
+      +schema: staging
+      +materialized: view
+    core:                    # business objects (one row per gauge, per closure...)
+      +schema: core
+      +materialized: table
+    marts:                   # answers, ready for the risk engine and dashboard
+      +schema: marts
+      +materialized: table

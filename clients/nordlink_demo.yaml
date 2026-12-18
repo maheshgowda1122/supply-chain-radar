@@ -1,0 +1,32 @@
+# Demo client 2: a forwarder running Baltic feeder ships Hamburg <-> Finland, plus trucks.
+client_id: nordlink_demo
+name: NordLink Forwarding (demo)
+alerts:
+  channels: [email]
+  news_radius_km: 30
+
+facilities:
+  - {name: Hamburg warehouse,   kind: warehouse, lon: 9.97,  lat: 53.52}
+  - {name: Lübeck warehouse,    kind: warehouse, lon: 10.70, lat: 53.88}
+  - {name: HaminaKotka port,    kind: port,      lon: 26.95, lat: 60.45}
+
+routes:
+  - name: Lübeck -> HaminaKotka (feeder)
+    mode: sea
+    port_area: HAMINAKOTKA        # watched by the AIS worker
+    max_ships_at_anchor: 5        # more ships waiting than this = congestion
+    waypoints:
+      - [10.70, 53.88]  # Lübeck
+      - [14.50, 55.00]  # Bornholm
+      - [19.50, 58.50]  # Gotland north
+      - [24.00, 59.80]  # Gulf of Finland
+      - [26.95, 60.45]  # HaminaKotka
+
+  - name: Hamburg -> Lübeck (truck)
+    mode: truck
+    roads: [A1]
+    buffer_km: 5
+    waypoints:
+      - [10.00, 53.55]  # Hamburg
+      - [10.30, 53.70]  # Bargteheide (A1)
+      - [10.70, 53.88]  # Lübeck

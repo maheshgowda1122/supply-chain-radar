@@ -2,3 +2,6 @@ httpx
 psycopg[binary]
 python-dotenv
 prefect
+aiomqtt
+dbt-postgres
+pyyaml

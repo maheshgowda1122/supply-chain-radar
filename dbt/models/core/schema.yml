@@ -1,0 +1,8 @@
+version: 2
+
+models:
+  - name: gauges
+    description: One row per Rhine gauge.
+    columns:
+      - name: station
+        tests: [unique, not_null]

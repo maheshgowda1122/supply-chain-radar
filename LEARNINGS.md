@@ -6,3 +6,6 @@ One line per problem solved.
 - URLs with `&` are for the browser; in zsh, `&` is a shell operator and causes "parse error".
 - GDELT country codes are FIPS, not ISO: Germany = GM, Switzerland = SZ.
 - GDELT's lastupdate.txt can list a file before it is uploaded (404). Fix: fall back to the previous 15-min file instead of failing.
+- aisstream.io closed new sign-ups mid-project. Lesson: free data sources can disappear, so design sources to be replaceable (src/ais_sources.py registry + AIS_SOURCE setting).
+- Freshness checks caught a real outage (serve_all had stopped -> road_events went stale). Frequent data gets "no older than X" checks; rare events (GDELT strikes) are monitored via flow runs instead.
+- Long-running processes keep old code in memory: restart serve_all after changing flows.

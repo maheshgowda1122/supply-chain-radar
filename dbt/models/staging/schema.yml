@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: stg_water_levels
+    columns:
+      - name: station
+        tests: [not_null]
+      - name: measured_at
+        tests: [not_null]
+      - name: geom
+        tests: [not_null]
+  - name: stg_road_events
+    columns:
+      - name: identifier
+        tests: [not_null]
+      - name: service
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['closure', 'warning']
+  - name: stg_news_events
+    columns:
+      - name: event_id
+        tests: [unique, not_null]
+  - name: stg_ais_positions
+    columns:
+      - name: mmsi
+        tests: [not_null]
+      - name: area
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['HELSINKI', 'HAMINAKOTKA', 'TURKU']

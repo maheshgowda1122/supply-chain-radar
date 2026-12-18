@@ -1,0 +1,13 @@
+# Where dbt connects. Kept in the project (no secrets: local Docker DB only).
+radar:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('DB_HOST', 'localhost') }}"
+      port: 5432
+      user: "{{ env_var('DB_USER', 'radar') }}"
+      password: "{{ env_var('DB_PASSWORD', 'radar') }}"
+      dbname: radar
+      schema: public
+      threads: 4

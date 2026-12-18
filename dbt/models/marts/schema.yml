@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: water_level_trends
+    description: Latest level + 1h/24h change + 3h trend per Rhine gauge. Input for risk rule 1.
+    columns:
+      - name: station
+        tests: [unique, not_null]
+      - name: latest_cm
+        tests: [not_null]
+  - name: active_road_events
+    description: Autobahn events currently in the API. Input for risk rule 3.
+    columns:
+      - name: status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['blocked', 'planned', 'active']
+  - name: port_congestion_hourly
+    description: Ships seen / at anchor / moored per port area and hour. Input for risk rule 2.
+    columns:
+      - name: area
+        tests: [not_null]
+      - name: hour
+        tests: [not_null]

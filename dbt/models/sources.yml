@@ -1,0 +1,30 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Data exactly as received from the APIs. Never edited.
+    tables:
+      - name: water_levels
+        description: PEGELONLINE Rhine gauges, every 15 min
+        loaded_at_field: loaded_at
+        freshness:                       # "data no older than..." checks
+          warn_after: {count: 45, period: minute}   # 15-min gauges + API publishing delay
+          error_after: {count: 2, period: hour}
+      - name: road_events
+        description: Autobahn GmbH closures + warnings (A1, A3, A7, A61)
+        loaded_at_field: last_seen
+        freshness:
+          warn_after: {count: 30, period: minute}
+          error_after: {count: 2, period: hour}
+      - name: gdelt_events
+        description: GDELT protests / strikes / blockades in DE, NL, CH, BE
+        # No freshness check: these are RARE events, an empty or old table is normal.
+        # GDELT health is monitored through its Prefect flow runs instead.
+        freshness: null
+      - name: ais_messages
+        description: Live ship positions (Digitraffic AIS stream), downsampled
+        loaded_at_field: loaded_at
+        freshness:
+          warn_after: {count: 5, period: minute}
+          error_after: {count: 30, period: minute}
