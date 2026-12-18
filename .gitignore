@@ -14,3 +14,4 @@ dbt/.user.yml
 labels/road_events_to_label*
 .pytest_cache/
 .ruff_cache/
+.ci_tmp/

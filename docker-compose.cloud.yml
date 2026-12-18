@@ -1,0 +1,59 @@
+# Step 15: cloud overrides, used ON THE SERVER together with docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.cloud.yml up -d --build
+# Changes vs. your Mac:
+#   - database image built for ARM, LLM (Ollama) runs as a container
+#   - nothing is reachable from the internet except Caddy (HTTPS + password) on ports 80/443
+#   - Prefect UI, API and database listen only on 127.0.0.1 -> reach them through an SSH tunnel
+services:
+  db:
+    image: radar-postgis:16-3
+    build: ./db
+    platform: linux/arm64
+    ports: !override
+      - "127.0.0.1:5432:5432"
+
+  prefect-server:
+    ports: !override
+      - "127.0.0.1:4200:4200"
+
+  flows:
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      CLASSIFY_LIMIT: "10"          # the cloud CPU is slower than your Mac
+      DASHBOARD_URL: https://${DOMAIN}
+
+  api:
+    ports: !override
+      - "127.0.0.1:8000:8000"
+
+  dashboard:
+    ports: !override
+      - "127.0.0.1:8501:8501"
+
+  ollama:
+    image: ollama/ollama
+    container_name: radar-ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+
+  caddy:                            # the only door to the internet: HTTPS certificate + login
+    image: caddy:2
+    container_name: radar-caddy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+      BASIC_AUTH_USER: ${BASIC_AUTH_USER}
+      BASIC_AUTH_HASH: ${BASIC_AUTH_HASH}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - dashboard
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
+  caddy_data:

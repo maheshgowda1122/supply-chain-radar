@@ -1,0 +1,7 @@
+# Public entrance to the dashboard: automatic HTTPS (Let's Encrypt) + username/password.
+{$DOMAIN} {
+	basic_auth {
+		{$BASIC_AUTH_USER} {$BASIC_AUTH_HASH}
+	}
+	reverse_proxy dashboard:8501
+}
