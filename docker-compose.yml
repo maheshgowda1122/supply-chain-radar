@@ -1,3 +1,4 @@
+# The whole system: `docker compose up -d --build` starts everything, in the right order.
 services:
   db:
     image: postgis/postgis:16-3.4
@@ -8,11 +9,61 @@ services:
       POSTGRES_PASSWORD: radar
       POSTGRES_DB: radar
     ports:
-      - "5432:5432"
+      - "5432:5432"         # still reachable from your Mac (DBeaver, make onboard)
     volumes:
       - radar_data:/var/lib/postgresql/data
       - ./sql:/docker-entrypoint-initdb.d
+    healthcheck:            # "is the database ready to accept connections?"
+      test: ["CMD-SHELL", "pg_isready -U radar -d radar"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  prefect-server:
+    build: .
+    container_name: radar-prefect
+    command: prefect server start --host 0.0.0.0
+    environment:
+      PREFECT_UI_API_URL: http://localhost:4200/api   # what your browser uses
+    ports:
+      - "4200:4200"         # Prefect UI: http://127.0.0.1:4200
+    volumes:
+      - prefect_data:/root/.prefect                   # keep run history across restarts
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4200/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  flows:                    # pegel, autobahn, gdelt, dbt - each on its schedule
+    build: .
+    container_name: radar-flows
+    command: python -m src.flows.serve_all
+    environment:
+      DATABASE_URL: postgresql://radar:radar@db:5432/radar   # "db" = the service name above
+      DB_HOST: db                                             # used by dbt/profiles.yml
+      PREFECT_API_URL: http://prefect-server:4200/api
+    depends_on:
+      db:
+        condition: service_healthy
+      prefect-server:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ais-worker:               # the always-on ship stream
+    build: .
+    container_name: radar-ais
+    command: python -m src.ais_worker
+    environment:
+      DATABASE_URL: postgresql://radar:radar@db:5432/radar
+      AIS_SOURCE: digitraffic
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:
   radar_data:
+  prefect_data:

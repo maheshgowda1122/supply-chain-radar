@@ -9,3 +9,4 @@ One line per problem solved.
 - aisstream.io closed new sign-ups mid-project. Lesson: free data sources can disappear, so design sources to be replaceable (src/ais_sources.py registry + AIS_SOURCE setting).
 - Freshness checks caught a real outage (serve_all had stopped -> road_events went stale). Frequent data gets "no older than X" checks; rare events (GDELT strikes) are monitored via flow runs instead.
 - Long-running processes keep old code in memory: restart serve_all after changing flows.
+- Moved the Python services into Docker (Dockerfile + compose): one `docker compose up -d --build` replaces 4 terminal windows; `restart: unless-stopped` restarts crashed services; inside Docker the DB host is the service name `db`, not localhost.
